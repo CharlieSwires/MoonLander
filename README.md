@@ -6,6 +6,14 @@ This is proprietary software. No permission is granted to copy, modify, distribu
 
 # Moon Lander
 
+## Moon Lander gameplay
+
+<a href="https://youtu.be/TFbLfbQx19o">
+  <img src="https://i.ytimg.com/vi/TFbLfbQx19o/hqdefault.jpg"
+       alt="Watch the Moon Lander gameplay video"
+       width="480">
+</a>
+
 Moon Lander is a Unity flight game inspired by the Apollo 11 landing. Neil Armstrong steered *Eagle* past a crater and boulders to reach safer ground. Your challenge is to find a suitable landing site, slow the capsule, align it with the slope and bring all four feet down together. Thrust follows the capsule's orientation, so tilting changes both where you fly and how much thrust slows your descent. [NASA Apollo 11 Lunar Surface Journal](https://www.nasa.gov/wp-content/uploads/static/history/alsj/a11/a11ov.html)
 
 ## Install Unity and clone the project

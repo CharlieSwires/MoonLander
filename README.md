@@ -31,7 +31,7 @@ Moon Lander is a Unity flight game inspired by the Apollo 11 landing. Neil Armst
 3. In Unity Hub, choose **Projects → Add** and select the cloned `MoonLander` folder. Open `Assets/Scenes/SampleScene.unity` after Unity finishes importing.
 4. Inspect **Capsule**. If its Inspector shows **Missing (Mono Script)**, remove that missing component and add **Capsule Behaviour** from `Assets/CapsuleBehaviour.cs`. A fresh clone may regenerate the script's missing `.meta` file with a new GUID. Set up the terrain and crash-video fields below after reattaching it.
 
-## Generate and install the 16 terrain tiles
+## Generate the terrain
 
 Use the **tiled-export build** of [LandScapeGen-Maven](https://github.com/CharlieSwires/LandScapeGen-Maven). The generator requires Java 17 or newer. From the tiled-export source folder, build and run it:
 
@@ -39,6 +39,23 @@ Use the **tiled-export build** of [LandScapeGen-Maven](https://github.com/Charli
 mvn clean package
 java -jar target/landscape-gen-1.0.0.jar
 ```
+
+### RAW heightmaps (25 tiles)
+
+For the larger Moon Lander map, we used a single LandScapeGen export with **Edges = 5120**. The exporter splits the landscape into **25 tiles arranged in a 5 × 5 grid**. Each tile has **1024 × 1024 cells** and a **1025 × 1025 heightmap** because the neighbouring tiles share edge samples.
+
+1. Export the landscape and keep all 25 RAW heightmaps alongside their matching JSON metadata. The files cover tile coordinates `terrain0-0` through `terrain4-4`.
+2. Open `Assets/Scenes/SampleScene.unity` and choose **Tools → LandScapeGen → Import Terrain…**. Browse to the export folder, select **RAW heightmaps (Unity Terrain)**, and click **Import into active scene**. If replacing an earlier map, disable its root before testing the new one so the surfaces and colliders do not overlap.
+3. The importer reads the 16-bit little-endian heights and uses the JSON to set each tile's position, size and height range. It creates **TerrainData** assets under `Assets/LandScapeGenTerrain/` (or a uniquely named folder if that already exists), places the 25 objects under one scene root, and connects neighbouring terrains. Unity generates its own `.meta` files for the assets.
+4. Each RAW tile has a **Terrain Collider**. Make sure the tiles' GameObject layer is included in **Capsule → Capsule Behaviour → Terrain Layers**, then test a landing on a tile and across a seam.
+
+### Texture the RAW terrain
+
+1. Stop Play Mode before editing. Select a terrain tile in the Hierarchy, go to **Terrain → Paint Texture**, and use **Edit Terrain Layers → Add Layer** to assign the existing `Assets/LandScapeGenTerrain/NewLayer.terrainlayer`. To make a different surface, use **Create Layer** and choose the desired diffuse texture.
+2. Use the **same Terrain Layer asset on all 25 tiles** as the base layer. The first layer covers the entire tile. Tiles without a layer show Unity's default checkerboard.
+3. Select **NewLayer** in the Project window and check **Tiling Settings → Size**. The checked-in layer is set to **20 × 20**. If the surface still shows a fine repeating grid, try **40 × 40** so each repeat covers more ground. The paint tool's **Brush Size** only controls how much area you paint. [Unity Terrain Layers](https://docs.unity.com/en-us/engine/6000.6/manual/creating-environments/script-terrain/terrain-textures/class-terrain-layer)
+
+### OBJ mesh alternative (16 tiles)
 
 1. Choose a seed, set **Edges** to **4096**, and export one continuous landscape as a **4 × 4** grid. Each tile contains **1024 × 1024 cells**. Expect **16 OBJ files**, from `terrain0-0.obj` through `terrain3-3.obj`, and any companion files emitted by the exporter. Keep the companion files with their OBJ files. If you only get a single `terrain.obj`, check that you launched the tiled-export build.
 2. Copy the exported files into `Assets/`. The current game clone does not include the OBJ files. In the scene, remove the old **missing terrain prefab instances** if Unity shows them, then drag the 16 imported models into the Hierarchy.
